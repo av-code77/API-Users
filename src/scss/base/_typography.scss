@@ -1,0 +1,28 @@
+@use "../utils/variables";
+//* 1440 → 1024 → 768 → 576 → 414 → 375 → 320
+
+@layer base {
+  body {
+    background-color: variables.$gray-50;
+    color: variables.$gray-800;
+    font-size: variables.$font-base;
+    font-family: variables.$font-family-base;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: variables.$weight-bold;
+    color: variables.$gray-900;
+    font-family: variables.$font-family-base;
+    line-height: 1.25;
+  }
+}
