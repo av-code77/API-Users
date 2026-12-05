@@ -1,1 +1,16 @@
 @import "tailwindcss";
+
+@theme {
+  --color-bgHeader: #34365b;
+  --color-bgPage: #f1f1fb;
+  --color-bgCard: #fcfdfd;
+  --color-bgPrimary: #704cfa;
+  --color-bgSlowPurple: #e5defd;
+  --color-textPurple: #8c70e3;
+  --color-bgRed: #fdd6df;
+  --color-textRed: #e12a37;
+  --color-bgGreen: #defaec;
+  --color-textGreen: #41b37c;
+  --color-bgGray: #bcbdc8;
+  --color-textGray: #5e6075;
+}
