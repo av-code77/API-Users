@@ -28,13 +28,8 @@ const App = () => {
   const editDialog = useRef(null);
   const openEditDialog = (person) => {
     setEditPerson(person);
+    editDialog.current?.showModal();
   };
-
-  useEffect(() => {
-    if (editPerson) {
-      editDialog.current?.showModal();
-    }
-  }, [editPerson]);
 
   useEffect(() => {
     const getApi = async () => {
@@ -73,7 +68,7 @@ const App = () => {
     try {
       await deleteUser(id);
 
-      const updated = data.filter((el) => el.id !== id);
+      const updated = (data) => data.filter((el) => el.id !== id);
       const newTotalPage = Math.max(1, Math.ceil(updated.length / userPerPage));
 
       setData(updated);

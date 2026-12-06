@@ -68,8 +68,6 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
     }
   };
 
-  if (!person) return null;
-
   return (
     <div>
       <dialog
@@ -80,7 +78,6 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
         <form
           noValidate
           ref={editFormRef}
-          key={person.id}
           onSubmit={handleEdit}
           className="relative flex flex-col gap-5"
         >
@@ -111,7 +108,7 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
 
             <input
               id="edit-name"
-              defaultValue={person.name}
+              defaultValue={person?.name}
               name="name"
               type="text"
               required
@@ -143,7 +140,7 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
                 min={AGE_MIN}
                 max={AGE_MAX}
                 step="1"
-                defaultValue={person.age}
+                defaultValue={person?.age}
                 onChange={clearFieldError}
                 placeholder="Enter age"
                 aria-invalid={!!errors.age}
@@ -166,7 +163,7 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
                 id="edit-email"
                 name="email"
                 type="email"
-                defaultValue={person.email}
+                defaultValue={person?.email}
                 required
                 onChange={clearFieldError}
                 placeholder="Enter email address"
@@ -189,7 +186,7 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
                   type="radio"
                   name="status"
                   value="true"
-                  defaultChecked={person.status === true}
+                  defaultChecked={person?.status === true}
                   className="peer sr-only"
                 />
 
@@ -203,7 +200,7 @@ const EditDialog = ({ editDialog, onEdit, person, isLoading }) => {
                   type="radio"
                   name="status"
                   value="false"
-                  defaultChecked={person.status === false}
+                  defaultChecked={person?.status === false}
                   className="peer sr-only"
                 />
 
