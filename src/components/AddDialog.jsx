@@ -1,12 +1,37 @@
 import { Loader2 } from "lucide-react";
-import React, { useRef } from "react";
+import React, { useRef, useState } from "react";
+import { validation, AGE_MIN, AGE_MAX } from "../utils/validation";
+
+const baseInput =
+  "h-11 w-full min-w-0 rounded-xl border px-3 text-sm transition-colors outline-none placeholder:text-slate-400 focus:ring-2";
+
+const inputClass = (hasError) =>
+  `${baseInput} ${
+    hasError
+      ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
+      : "border-slate-300 focus:border-[#6545E8] focus:ring-[#6545E8]/15"
+  }`;
+
+const FieldError = ({ id, message }) =>
+  message ? (
+    <p id={id} role="alert" className="text-xs font-medium text-red-600">
+      {message}
+    </p>
+  ) : null;
 
 const AddDialog = ({ addDialog, onAdd, isLoading }) => {
   const addFormRef = useRef(null);
+  const [errors, setErrors] = useState({});
 
   const closeAddDialog = () => {
     addDialog.current?.close();
     addFormRef.current?.reset();
+    setErrors({});
+  };
+
+  const clearFieldError = (e) => {
+    const { name } = e.target;
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   const handleSubmitUser = async (e) => {
@@ -14,6 +39,17 @@ const AddDialog = ({ addDialog, onAdd, isLoading }) => {
 
     const values = Object.fromEntries(new FormData(e.target));
 
+    // 1. Сначала проверяем сырые значения
+    const validationErrors = validation(values);
+    setErrors(validationErrors);
+
+    const firstInvalid = Object.keys(validationErrors)[0];
+    if (firstInvalid) {
+      e.target.elements[firstInvalid]?.focus();
+      return;
+    }
+
+    // 2. Потом приводим типы
     const newUser = {
       ...values,
       name: values.name.trim(),
@@ -23,7 +59,6 @@ const AddDialog = ({ addDialog, onAdd, isLoading }) => {
     };
 
     const saved = await onAdd(newUser);
-
     if (saved) closeAddDialog();
   };
 
@@ -35,6 +70,7 @@ const AddDialog = ({ addDialog, onAdd, isLoading }) => {
         className="m-auto w-[calc(100%-32px)] max-w-[440px] translate-y-1 rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 opacity-0 shadow-[0_20px_40px_-12px_rgba(15,23,42,0.25)] transition-[opacity,translate,overlay,display] [transition-behavior:allow-discrete] duration-200 ease-out backdrop:bg-[rgba(15,23,42,0.5)] backdrop:backdrop-blur-[3px] backdrop:transition-[background,backdrop-filter] backdrop:duration-200 open:translate-y-0 open:opacity-100 [&[open]]:starting:translate-y-1 [&[open]]:starting:opacity-0"
       >
         <form
+          noValidate
           ref={addFormRef}
           onSubmit={handleSubmitUser}
           className="relative flex flex-col gap-5"
@@ -57,55 +93,71 @@ const AddDialog = ({ addDialog, onAdd, isLoading }) => {
 
           {/* Name */}
           <div className="flex flex-col gap-2">
-            <label className="text-sm font-semibold text-[#191936]">
+            <label
+              htmlFor="name"
+              className="text-sm font-semibold text-[#191936]"
+            >
               Name <span className="text-red-500">*</span>
             </label>
-
             <input
+              id="name"
               name="name"
               type="text"
               required
+              onChange={clearFieldError}
               placeholder="Enter full name"
-              className="h-11 rounded-xl border border-slate-300 px-3 text-sm transition-colors outline-none placeholder:text-slate-400 focus:border-[#6545E8] focus:ring-2 focus:ring-[#6545E8]/15"
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? "name-error" : undefined}
+              className={inputClass(errors.name)}
             />
-
-            {/* Здесь позже будет ошибка валидации */}
+            <FieldError id="name-error" message={errors.name} />
           </div>
 
           {/* Age + Email */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex min-w-0 flex-col gap-2">
-              <label className="text-sm font-semibold text-[#191936]">
+              <label
+                htmlFor="age"
+                className="text-sm font-semibold text-[#191936]"
+              >
                 Age <span className="text-red-500">*</span>
               </label>
-
               <input
+                id="age"
                 name="age"
                 type="number"
                 required
-                min="1"
-                max="100"
+                min={AGE_MIN}
+                max={AGE_MAX}
+                step="1"
+                onChange={clearFieldError}
                 placeholder="Enter age"
-                className="h-11 min-w-0 rounded-xl border border-slate-300 px-3 text-sm transition-colors outline-none placeholder:text-slate-400 focus:border-[#6545E8] focus:ring-2 focus:ring-[#6545E8]/15"
+                aria-invalid={!!errors.age}
+                aria-describedby={errors.age ? "age-error" : undefined}
+                className={inputClass(errors.age)}
               />
-
-              {/* Здесь позже будет ошибка валидации */}
+              <FieldError id="age-error" message={errors.age} />
             </div>
 
             <div className="flex min-w-0 flex-col gap-2">
-              <label className="text-sm font-semibold text-[#191936]">
+              <label
+                htmlFor="email"
+                className="text-sm font-semibold text-[#191936]"
+              >
                 Email <span className="text-red-500">*</span>
               </label>
-
               <input
+                id="email"
                 name="email"
                 type="email"
                 required
+                onChange={clearFieldError}
                 placeholder="Enter email address"
-                className="h-11 min-w-0 rounded-xl border border-slate-300 px-3 text-sm transition-colors outline-none placeholder:text-slate-400 focus:border-[#6545E8] focus:ring-2 focus:ring-[#6545E8]/15"
+                aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? "email-error" : undefined}
+                className={inputClass(errors.email)}
               />
-
-              {/* Здесь позже будет ошибка валидации */}
+              <FieldError id="email-error" message={errors.email} />
             </div>
           </div>
 
@@ -122,7 +174,6 @@ const AddDialog = ({ addDialog, onAdd, isLoading }) => {
                   defaultChecked
                   className="peer sr-only"
                 />
-
                 <span className="flex h-10 items-center justify-center rounded-l-xl border border-slate-300 text-sm font-semibold transition-colors peer-checked:border-[#A9E3BF] peer-checked:bg-[#B5E9C8] peer-checked:text-[#176B3C]">
                   Active
                 </span>
@@ -135,7 +186,6 @@ const AddDialog = ({ addDialog, onAdd, isLoading }) => {
                   value="false"
                   className="peer sr-only"
                 />
-
                 <span className="flex h-10 items-center justify-center rounded-r-xl border border-l-0 border-slate-300 text-sm font-semibold transition-colors peer-checked:border-[#A9E3BF] peer-checked:bg-[#B5E9C8] peer-checked:text-[#176B3C]">
                   Inactive
                 </span>
