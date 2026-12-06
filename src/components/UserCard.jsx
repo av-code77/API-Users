@@ -1,7 +1,27 @@
-import React from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { AlertTriangle, Loader2, Pencil, Trash2 } from "lucide-react";
 
 const UserCard = (props) => {
+  const [confirmDelete, setConfirmDelete] = useState(false);
+
+  useEffect(() => {
+    if (confirmDelete === false) return;
+
+    const timer = setTimeout(() => {
+      setConfirmDelete(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [confirmDelete]);
+
+  const deleteUser = (id) => {
+    if (confirmDelete) {
+      props.onDelete(id);
+      setConfirmDelete(false);
+    } else {
+      setConfirmDelete(true);
+    }
+  };
   return (
     <article className="flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md sm:gap-6 sm:p-5">
       <img
@@ -17,7 +37,7 @@ const UserCard = (props) => {
         <p className="truncate text-sm text-gray-500 sm:text-base">
           {props.email}
         </p>
-        <p className="text-sm text-gray-500 sm:text-base">{props.age} yers</p>
+        <p className="text-sm text-gray-500 sm:text-base">{props.age} years</p>
 
         <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
           <span
@@ -44,13 +64,36 @@ const UserCard = (props) => {
               <Pencil className="size-4 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-12" />
               Edit
             </button>
-
             <button
               type="button"
-              className="group bg-bgRed text-textRed hover:bg-textRed flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md focus-visible:ring-4 focus-visible:ring-red-200 focus-visible:outline-none active:translate-y-0 active:scale-95"
+              onClick={() => deleteUser(props.id)}
+              disabled={props.deletingId}
+              aria-live="polite"
+              aria-busy={props.deletingId}
+              className={`group flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-200 focus-visible:ring-4 focus-visible:ring-red-200 focus-visible:outline-none enabled:hover:-translate-y-0.5 enabled:hover:shadow-md enabled:active:translate-y-0 enabled:active:scale-95 disabled:cursor-not-allowed ${
+                props.deletingId
+                  ? "bg-bgRed text-textRed opacity-70"
+                  : confirmDelete
+                    ? "bg-textRed text-white shadow-md shadow-red-300/50"
+                    : "bg-bgRed text-textRed enabled:hover:bg-textRed enabled:hover:text-white"
+              }`}
             >
-              <Trash2 className="size-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
-              Delete
+              {props.deletingId ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : confirmDelete ? (
+                <>
+                  <AlertTriangle className="size-4 animate-pulse" />
+                  Sure?
+                </>
+              ) : (
+                <>
+                  <Trash2 className="size-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
+                  Delete
+                </>
+              )}
             </button>
           </div>
         </div>
