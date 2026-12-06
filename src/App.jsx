@@ -68,10 +68,9 @@ const App = () => {
     try {
       await deleteUser(id);
 
-      const updated = (data) => data.filter((el) => el.id !== id);
       const newTotalPage = Math.max(1, Math.ceil(updated.length / userPerPage));
 
-      setData(updated);
+      setData((data) => data.filter((el) => el.id !== id));
 
       if (currentPage > newTotalPage) setCurrentPage(newTotalPage);
     } catch (error) {
