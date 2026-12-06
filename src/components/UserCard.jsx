@@ -58,6 +58,8 @@ const UserCard = (props) => {
 
           <div className="ml-auto flex items-center gap-2">
             <button
+              disabled={props.isDeleting}
+              onClick={() => props.openEditDialog(props.user)}
               type="button"
               className="group bg-bgSlowPurple text-textPurple hover:bg-textPurple flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:text-white hover:shadow-md focus-visible:ring-4 focus-visible:ring-purple-200 focus-visible:outline-none active:translate-y-0 active:scale-95"
             >
@@ -67,18 +69,18 @@ const UserCard = (props) => {
             <button
               type="button"
               onClick={() => deleteUser(props.id)}
-              disabled={props.deletingId}
+              disabled={props.isDeleting}
               aria-live="polite"
-              aria-busy={props.deletingId}
+              aria-busy={props.isDeleting}
               className={`group flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all duration-200 focus-visible:ring-4 focus-visible:ring-red-200 focus-visible:outline-none enabled:hover:-translate-y-0.5 enabled:hover:shadow-md enabled:active:translate-y-0 enabled:active:scale-95 disabled:cursor-not-allowed ${
-                props.deletingId
+                props.isDeleting
                   ? "bg-bgRed text-textRed opacity-70"
                   : confirmDelete
                     ? "bg-textRed text-white shadow-md shadow-red-300/50"
                     : "bg-bgRed text-textRed enabled:hover:bg-textRed enabled:hover:text-white"
               }`}
             >
-              {props.deletingId ? (
+              {props.isDeleting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
                   Deleting...

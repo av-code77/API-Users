@@ -1,15 +1,18 @@
 import React, { useEffect, useRef, useState } from "react";
 import Header from "./components/Header";
 import AddDialog from "./components/AddDialog";
-import { addUser, deleteUser, getUsers } from "./data/request";
+import { addUser, deleteUser, editUser, getUsers } from "./data/request";
 import UserList from "./components/UserList";
 import Pagination from "./components/Pagination";
+import EditDialog from "./components/EditDialog";
 
 const App = () => {
   const [data, setData] = useState([]);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
   const [addIsLoading, setAddIsLoading] = useState(false);
+  const [editIsLoading, setEditIsLoading] = useState(false);
   const [deleteIsLoading, setDeleteIsLoading] = useState(null);
+  const [editPerson, setEditPerson] = useState(null);
 
   const [currentPage, setCurrentPage] = useState(1);
   const userPerPage = 4;
@@ -22,6 +25,16 @@ const App = () => {
   const openAddDialog = () => {
     addDialog.current?.showModal();
   };
+  const editDialog = useRef(null);
+  const openEditDialog = (person) => {
+    setEditPerson(person);
+  };
+
+  useEffect(() => {
+    if (editPerson) {
+      editDialog.current?.showModal();
+    }
+  }, [editPerson]);
 
   useEffect(() => {
     const getApi = async () => {
@@ -73,6 +86,24 @@ const App = () => {
     }
   };
 
+  const handleEdit = async (id, user) => {
+    setEditIsLoading(true);
+    try {
+      await editUser(id, user);
+
+      setData((prev) =>
+        prev.map((el) => (el.id === id ? { ...el, ...user } : el)),
+      );
+
+      return true;
+    } catch (error) {
+      console.error(error);
+      return false;
+    } finally {
+      setEditIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto w-full max-w-6xl">
@@ -82,10 +113,17 @@ const App = () => {
           isLoading={addIsLoading}
           onAdd={handleAddUser}
         />
+        <EditDialog
+          isLoading={editIsLoading}
+          editDialog={editDialog}
+          onEdit={handleEdit}
+          person={editPerson}
+        />
         <main>
           <UserList
-          isLoading={isLoadingUser}
+            isLoading={isLoadingUser}
             users={visibleUsers}
+            openEditDialog={openEditDialog}
             deletingId={deleteIsLoading}
             onDelete={handleDelete}
           />

@@ -2,7 +2,13 @@ import React from "react";
 import UserCard from "./UserCard";
 import { Loader2, Users } from "lucide-react";
 
-const UserList = ({ deletingId, isLoading, users, onDelete }) => {
+const UserList = ({
+  openEditDialog,
+  deletingId,
+  isLoading,
+  users,
+  onDelete,
+}) => {
   // 1. Загрузка
   if (isLoading) {
     return (
@@ -36,7 +42,9 @@ const UserList = ({ deletingId, isLoading, users, onDelete }) => {
         <UserCard
           key={el.id}
           {...el}
-          deletingId={deletingId}
+          user={el}
+          openEditDialog={openEditDialog}
+          isDeleting={deletingId === el.id}
           onDelete={onDelete}
         />
       ))}
